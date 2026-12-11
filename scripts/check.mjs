@@ -6,6 +6,8 @@ const required = [
   'src/styles.css',
   'server/index.js',
   'server/broadcast.js',
+  'server/config.js',
+  'scripts/broadcast.mjs',
   'server/director.js',
   'server/agents.js',
   'tests/director.test.js',
