@@ -5,10 +5,12 @@ const required = [
   'src/main.js',
   'src/styles.css',
   'server/index.js',
+  'server/broadcast.js',
   'server/director.js',
   'server/agents.js',
   'tests/director.test.js',
-  'tests/agents.test.js'
+  'tests/agents.test.js',
+  'tests/broadcast.test.js'
 ];
 const failures = [];
 for (const file of required) {
