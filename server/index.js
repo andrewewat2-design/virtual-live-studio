@@ -20,7 +20,7 @@ let showActive = session.showActive;
 let events = session.events;
 const clients = new Set();
 const rateBuckets = new WeakMap();
-const broadcast = createBroadcastController();
+const broadcastController = createBroadcastController();
 
 function json(response, status, value) {
   response.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store' });
@@ -165,7 +165,7 @@ const server = createServer(async (request, response) => {
     return;
   }
   if (request.url === '/api/broadcast/status' && request.method === 'GET') {
-    json(response, 200, broadcast.getStatus());
+    json(response, 200, broadcastController.getStatus());
     return;
   }
   if (request.url === '/api/broadcast/start' && request.method === 'POST') {
@@ -179,7 +179,7 @@ const server = createServer(async (request, response) => {
     }
     try {
       const body = await readJsonBody(request);
-      json(response, 202, broadcast.start({ mode: body.mode || 'test' }));
+      json(response, 202, broadcastController.start({ mode: body.mode || 'test' }));
     } catch (error) {
       json(response, 400, { error: error.message || 'broadcast_start_failed' });
     }
@@ -194,7 +194,7 @@ const server = createServer(async (request, response) => {
       json(response, 401, { error: 'unauthorized' });
       return;
     }
-    json(response, 200, broadcast.stop());
+    json(response, 200, broadcastController.stop());
     return;
   }
   if (request.url === '/api/cast') {
