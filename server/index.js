@@ -30,7 +30,7 @@ function json(response, status, value) {
 
 function hasBroadcastAuthorization(request) {
   const expected = process.env.VLS_BROADCAST_TOKEN || '';
-  const supplied = (request.headers.authorization || '').replace(/^Bearer\\s+/i, '');
+  const supplied = (request.headers.authorization || '').replace(/^Bearer\s+/i, '');
   if (!expected || supplied === request.headers.authorization) return false;
   const left = Buffer.from(expected);
   const right = Buffer.from(supplied);
