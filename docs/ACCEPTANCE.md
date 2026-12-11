@@ -39,3 +39,16 @@ Do not mark AI visual reading complete until frame sampling, explicit analysis c
 - [ ] Pausing the show prevents fan-event performances.
 - [ ] The UI labels all fan events as local simulation, not real TikTok gifts.
 - [ ] No TikTok login, credentials, real gifts, or platform integration are required.
+
+
+## Broadcasting foundation B-1
+
+- [ ] FFmpeg is installed and executable in the Termux/Ubuntu environment.
+- [ ] Local .env configuration supplies an RTMP/RTMPS base URL, private stream key, and broadcast-control token.
+- [ ] GET /api/broadcast/status returns state without destination or key material.
+- [ ] Start and stop endpoints reject missing or incorrect bearer tokens.
+- [ ] Start launches only the synthetic test-pattern source; unimplemented source modes are rejected.
+- [ ] FFmpeg receives arguments without shell interpolation.
+- [ ] Stop requests a graceful FFmpeg shutdown.
+- [ ] A short encoder preview is verified at the destination before any public broadcast is started.
+- [ ] Unexpected process exit is visible as an error; no automatic retry is claimed.
