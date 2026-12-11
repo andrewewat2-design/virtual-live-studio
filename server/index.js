@@ -231,7 +231,7 @@ server.listen(PORT, HOST, () => {
 
 function shutdown() {
   for (const client of clients) client.close(1001, 'Server shutting down');
-  broadcast.stop();
+  broadcastController.stop();
   sockets.close();
   server.close(() => process.exit(0));
 }
