@@ -5,8 +5,8 @@ import { buildRtmpTarget, createBroadcastController } from '../server/broadcast.
 
 test('builds an RTMPS destination from a base URL and separate stream key', () => {
   assert.equal(
-    buildRtmpTarget('rtmps://a.rtmp.youtube.com/live2', 'abcd-1234-efgh-5678'),
-    'rtmps://a.rtmp.youtube.com/live2/abcd-1234-efgh-5678'
+    buildRtmpTarget('rtmps://a.rtmps.youtube.com:443/live2', 'abcd-1234-efgh-5678'),
+    'rtmps://a.rtmps.youtube.com:443/live2/abcd-1234-efgh-5678'
   );
 });
 
