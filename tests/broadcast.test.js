@@ -16,7 +16,7 @@ test('rejects unsafe RTMP destination forms and malformed stream keys', () => {
   assert.throws(() => buildRtmpTarget('rtmp://example.com/live', 'bad/key'));
 });
 
-test('starts a synthetic stream with argument-safe FFmpeg invocation', async () => {
+test('starts a synthetic stream with argument-safe FFmpeg invocation', () => {
   let invocation;
   class FakeChild extends EventEmitter {
     constructor() { super(); this.stderr = new EventEmitter(); }
@@ -28,12 +28,12 @@ test('starts a synthetic stream with argument-safe FFmpeg invocation', async () 
     spawnProcess: (...args) => { invocation = args; return new FakeChild(); }
   });
   assert.equal(controller.start().state, 'starting');
+  assert.throws(() => controller.start(), /already active/);
   assert.equal(invocation[0], '/usr/bin/ffmpeg');
   assert.ok(invocation[1].includes('testsrc2=size=640x360:rate=24'));
   assert.equal(invocation[2].stdio[0], 'ignore');
   assert.equal(controller.getStatus().configured, true);
   assert.equal(JSON.stringify(controller.getStatus()).includes('local-test-key'), false);
-  invocation[2] && invocation[1];
 });
 
 test('stop requests a graceful FFmpeg shutdown', () => {
