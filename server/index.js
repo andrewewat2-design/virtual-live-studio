@@ -1,8 +1,10 @@
 import { createServer } from 'node:http';
+import { timingSafeEqual } from 'node:crypto';
 import { WebSocketServer, WebSocket } from 'ws';
 import { createDirector, getCast, moderateMessage } from './director.js';
 import { createEntertainmentDirector } from './agents.js';
 import { loadSession, saveSession } from './store.js';
+import { createBroadcastController } from './broadcast.js';
 
 const PORT = Number(process.env.PORT || 8787);
 const HOST = process.env.HOST || '0.0.0.0';
@@ -18,6 +20,33 @@ let showActive = session.showActive;
 let events = session.events;
 const clients = new Set();
 const rateBuckets = new WeakMap();
+const broadcast = createBroadcastController();
+
+function json(response, status, value) {
+  response.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+  response.end(JSON.stringify(value));
+}
+
+function hasBroadcastAuthorization(request) {
+  const expected = process.env.VLS_BROADCAST_TOKEN || '';
+  const supplied = (request.headers.authorization || '').replace(/^Bearer\\s+/i, '');
+  if (!expected || supplied === request.headers.authorization) return false;
+  const left = Buffer.from(expected);
+  const right = Buffer.from(supplied);
+  return left.length === right.length && timingSafeEqual(left, right);
+}
+
+async function readJsonBody(request) {
+  let raw = '';
+  for await (const chunk of request) {
+    raw += chunk.toString();
+    if (raw.length > 1024) throw new Error('Request body is too large.');
+  }
+  if (!raw) return {};
+  const parsed = JSON.parse(raw);
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('A JSON object is required.');
+  return parsed;
+}
 
 function makeEvent(type, payload = {}) {
   const event = { type, at: Date.now(), ...payload };
@@ -129,10 +158,43 @@ function cleanName(value) {
   return value.replace(/[<>\u0000-\u001f]/g, '').trim().slice(0, 24);
 }
 
-const server = createServer((request, response) => {
+const server = createServer(async (request, response) => {
   if (request.url === '/health') {
     response.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
     response.end(JSON.stringify({ ok: true, service: 'virtual-live-studio', clients: clients.size, showActive }));
+    return;
+  }
+  if (request.url === '/api/broadcast/status' && request.method === 'GET') {
+    json(response, 200, broadcast.getStatus());
+    return;
+  }
+  if (request.url === '/api/broadcast/start' && request.method === 'POST') {
+    if (!process.env.VLS_BROADCAST_TOKEN) {
+      json(response, 503, { error: 'broadcast_control_not_configured' });
+      return;
+    }
+    if (!hasBroadcastAuthorization(request)) {
+      json(response, 401, { error: 'unauthorized' });
+      return;
+    }
+    try {
+      const body = await readJsonBody(request);
+      json(response, 202, broadcast.start({ mode: body.mode || 'test' }));
+    } catch (error) {
+      json(response, 400, { error: error.message || 'broadcast_start_failed' });
+    }
+    return;
+  }
+  if (request.url === '/api/broadcast/stop' && request.method === 'POST') {
+    if (!process.env.VLS_BROADCAST_TOKEN) {
+      json(response, 503, { error: 'broadcast_control_not_configured' });
+      return;
+    }
+    if (!hasBroadcastAuthorization(request)) {
+      json(response, 401, { error: 'unauthorized' });
+      return;
+    }
+    json(response, 200, broadcast.stop());
     return;
   }
   if (request.url === '/api/cast') {
@@ -168,6 +230,7 @@ server.listen(PORT, HOST, () => {
 
 function shutdown() {
   for (const client of clients) client.close(1001, 'Server shutting down');
+  broadcast.stop();
   sockets.close();
   server.close(() => process.exit(0));
 }
