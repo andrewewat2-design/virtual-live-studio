@@ -19,7 +19,7 @@ In Ubuntu under proot, install it with: sudo apt update && sudo apt install ffmp
 
 Copy .env.example to .env and set:
 
-- VLS_RTMP_URL: ingest base URL, without a stream key (for YouTube, rtmps://a.rtmp.youtube.com/live2)
+- VLS_RTMP_URL: ingest base URL, without a stream key (for YouTube, rtmps://a.rtmps.youtube.com:443/live2)
 - VLS_STREAM_KEY: the private stream key
 - VLS_BROADCAST_TOKEN: a long random bearer token required to enable start/stop controls
 - FFMPEG_PATH: optional FFmpeg executable path
