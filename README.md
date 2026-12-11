@@ -60,3 +60,10 @@ The local fan-event pipeline and reusable reaction animations are being introduc
 ## License
 
 The project code is licensed under the MIT License. See [LICENSE](LICENSE). Third-party dependencies and assets remain subject to their own licenses.
+
+
+## Platform-neutral broadcasting foundation
+
+The B-1 milestone adds an FFmpeg-backed RTMP/RTMPS output adapter. The first source is a generated low-resolution test pattern and tone, allowing the encoder path to be validated independently of YouTube, TikTok, or the browser character renderer.
+
+See [docs/BROADCASTING.md](docs/BROADCASTING.md) for Termux setup, secret configuration, protected controls, operator commands, and current limitations. No stream key is stored in the repository. The test-pattern broadcaster is not yet the finished Nova/Milo/Zuri live show.

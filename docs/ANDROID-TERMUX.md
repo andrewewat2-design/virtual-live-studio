@@ -54,3 +54,13 @@ The screen-capture feature depends on browser support. Open the studio in a brow
 If the API is unavailable in the Android browser, do not treat that as a project failure: record the browser name/version and repeat the screen-capture acceptance test in a supported desktop browser. Android browser support is a compatibility question that must be measured on the actual device.
 
 The current milestone only previews the selected screen locally. It does not send captured frames to a server or AI provider and does not yet interpret comments. Never share a screen containing passwords, private messages, payment details, or other information you do not want captured.
+
+
+## Broadcasting prerequisites
+
+For the B-1 encoder test, FFmpeg must be installed in the same environment that runs Node:
+
+- Native Termux: pkg install ffmpeg
+- Ubuntu proot: sudo apt update && sudo apt install ffmpeg
+
+Copy .env.example to .env and configure the RTMP base URL, private stream key, and a long random broadcast-control token. Keep .env out of Git. See [BROADCASTING.md](BROADCASTING.md). Do not expose the broadcast-control API to the public internet.
