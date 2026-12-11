@@ -45,7 +45,7 @@ export function createBroadcastController({
     const args = [
       '-hide_banner', '-loglevel', 'warning', '-re',
       '-f', 'lavfi', '-i', 'testsrc2=size=640x360:rate=24',
-      '-f', 'lavfi', '-i', 'sine=frequency=440:sample_rate=44100',
+      '-re', '-f', 'lavfi', '-i', 'sine=frequency=440:sample_rate=44100',
       '-c:v', 'libx264', '-preset', 'ultrafast', '-tune', 'zerolatency',
       '-pix_fmt', 'yuv420p', '-r', '24', '-g', '48',
       '-c:a', 'aac', '-b:a', '96k', '-ar', '44100',
@@ -55,7 +55,7 @@ export function createBroadcastController({
     startedAt = new Date().toISOString();
     state = 'starting';
     try {
-      child = spawnProcess(ffmpegPath, args, { stdio: ['ignore', 'ignore', 'pipe'] });
+      child = spawnProcess(ffmpegPath, args, { stdio: ['ignore', 'ignore', 'ignore'] });
     } catch {
       child = null;
       state = 'error';
